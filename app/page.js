@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -14,7 +15,6 @@ import {
   LogOut,
   Menu,
   ChevronLeft,
-  Droplets,
   ArrowRight,
   LoaderCircle,
   Store,
@@ -73,15 +73,15 @@ const groups = [
 function Brand() {
   return (
     <div className="brand">
-      <div className="brand-symbol">
-        <Droplets size={25} strokeWidth={2.2} />
-      </div>
-      <div>
-        <strong>
-          ScentDesk<span>.</span>
-        </strong>
-        <small>PERFUME POS</small>
-      </div>
+      <Image
+        src="/walian-perfumes-logo.png"
+        alt="Walian Perfumes"
+        width={536}
+        height={256}
+        unoptimized
+        className="brand-logo"
+      />
+      <small>PERFUME POS</small>
     </div>
   );
 }
@@ -418,7 +418,7 @@ function Login({ done }) {
             </div>
           </div>
         </div>
-        <div className="login-bottom">ScentDesk · Designed for perfume retailers</div>
+        <div className="login-bottom">Walian Perfumes · Interactive POS demo</div>
       </section>
       <section className="login-main">
         <div className="login-form">

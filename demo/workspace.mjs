@@ -6,7 +6,7 @@ export const accounts = [
   { id: 3, label: 'Cashier', role: 'cashier', email: 'demo-cashier@example.test' },
 ].map((user) => ({ ...user, name: 'Demo ' + user.label, password: 'ScentDesk-Demo' }));
 export const profile = {
-  name: 'Perfume Store',
+  name: 'Walian Perfumes',
   address: 'Demo showroom, Dhaka',
   receipt_width: '80',
   receipt_language: 'en',

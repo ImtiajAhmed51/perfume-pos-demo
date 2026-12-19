@@ -1,14 +1,16 @@
 :root {
-  --bg: #f6f8f7;
+  --bg: #F7F5F0;
   --white: #fff;
-  --ink: #172c2a;
-  --muted: #657673;
-  --line: #e2e9e6;
-  --green: #176b59;
-  --green-dark: #124c40;
-  --mint: #e9f5ef;
+  --ink: #14130F;
+  --muted: #6E6A60;
+  --line: #E4DFD3;
+  --brand-accent: #76551C;
+  --brand-dark: #624514;
+  --brand-tint: #F4EBDD;
+  --brand-gold: #AF8934;
+  --brand-gold-hover: #C39C48;
   --radius: 13px;
-  --shadow: 0 2px 9px #152e2410;
+  --shadow: 0 2px 9px #30251312;
 }
 * {
   box-sizing: border-box;
@@ -79,7 +81,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #3aa68d;
+  outline: 2px solid #AF8934;
   outline-offset: 2px;
 }
 .app-frame {
@@ -105,36 +107,22 @@ textarea:focus-visible {
 }
 .brand {
   display: flex;
-  align-items: center;
-  gap: 11px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
   padding: 0 10px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
-.brand-symbol {
-  height: 43px;
-  width: 43px;
-  display: grid;
-  place-items: center;
-  background: var(--green);
-  border-radius: 13px;
-  color: #fff;
-}
-.brand strong {
-  font-size: 23px;
-  letter-spacing: -1px;
-  line-height: 1;
+.brand-logo {
   display: block;
-}
-.brand strong span {
-  color: #299c7c;
+  width: 137px;
+  height: auto;
 }
 .brand small {
+  color: var(--brand-accent);
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 1.6px;
-  display: block;
-  margin-top: 5px;
-  color: var(--muted);
+  letter-spacing: 1.7px;
 }
 .store-tag {
   display: flex;
@@ -143,7 +131,7 @@ textarea:focus-visible {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px;
-  color: var(--green);
+  color: var(--brand-accent);
   margin: 0 4px 20px;
 }
 .store-tag strong {
@@ -174,7 +162,7 @@ textarea:focus-visible {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: #899692;
+  color: #756F63;
   padding: 0 12px 7px;
 }
 .nav-item {
@@ -185,25 +173,25 @@ textarea:focus-visible {
   background: transparent;
   padding: 10px 12px;
   border-radius: 8px;
-  color: #536661;
+  color: #534C41;
   gap: 11px;
   text-align: left;
   font-size: 13px;
   min-height: 40px;
 }
 .nav-item:hover {
-  background: #f3f7f5;
-  color: var(--green);
+  background: #F8F3EA;
+  color: var(--brand-accent);
 }
 .nav-item.active {
-  background: #e8f4ee;
-  color: var(--green-dark);
+  background: var(--brand-tint);
+  color: var(--brand-dark);
   font-weight: 680;
 }
 .nav-indicator {
   width: 5px;
   height: 5px;
-  background: var(--green);
+  background: var(--brand-accent);
   border-radius: 50%;
   margin-left: auto;
 }
@@ -239,8 +227,8 @@ textarea:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--green);
-  background: var(--mint);
+  color: var(--brand-accent);
+  background: var(--brand-tint);
   font-weight: 750;
   flex-shrink: 0;
 }
@@ -335,24 +323,24 @@ textarea:focus-visible {
   transition: background 0.15s;
 }
 .btn.primary {
-  background: var(--green);
-  color: #fff;
+  background: var(--brand-gold);
+  color: var(--ink);
 }
 .btn.primary:hover {
-  background: var(--green-dark);
+  background: var(--brand-gold-hover);
 }
 .btn.secondary {
   background: #fff;
-  border-color: #dce6e1;
+  border-color: #E4DFD3;
   color: var(--ink);
 }
 .btn.secondary:hover,
 .btn.ghost:hover {
-  background: #f0f6f3;
+  background: #F8F3EA;
 }
 .btn.ghost {
   background: transparent;
-  color: var(--green);
+  color: var(--brand-accent);
 }
 .btn.danger {
   background: #fff0ef;
@@ -369,8 +357,8 @@ textarea:focus-visible {
   border-radius: 7px;
 }
 .icon-btn:hover {
-  background: #eaf2ee;
-  color: var(--green);
+  background: #F4EBDD;
+  color: var(--brand-accent);
 }
 .mobile-menu {
   display: none;
@@ -433,7 +421,7 @@ textarea:focus-visible {
   color: var(--muted);
 }
 .overview-metric-label svg {
-  color: var(--green);
+  color: var(--brand-accent);
   flex-shrink: 0;
 }
 .overview-metric > strong {
@@ -510,7 +498,7 @@ textarea:focus-visible {
   gap: 7px;
   margin: 0;
   padding: 13px 0;
-  color: var(--green-dark);
+  color: var(--brand-dark);
   font-size: 12px;
 }
 .overview-stock-ok svg {
@@ -549,7 +537,7 @@ textarea:focus-visible {
   padding: 2px 0;
   border: 0;
   background: transparent;
-  color: var(--green-dark);
+  color: var(--brand-dark);
   font-weight: 750;
   text-align: left;
 }
@@ -612,7 +600,7 @@ textarea:focus-visible {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: #e7f5ef;
+  background: #F4EBDD;
   color: #1e8769;
   margin-bottom: 4px;
 }
@@ -672,13 +660,13 @@ th {
   color: #768580;
   font-size: 11px;
   font-weight: 650;
-  background: #f8faf9;
+  background: #FCFAF7;
   padding: 13px 16px;
   border-bottom: 1px solid var(--line);
 }
 td {
   padding: 13px 16px;
-  border-bottom: 1px solid #edf1ef;
+  border-bottom: 1px solid #EFEAE1;
   vertical-align: middle;
   color: #354944;
 }
@@ -706,7 +694,7 @@ tbody tr:hover {
   padding: 4px 8px;
   font-size: 10.5px;
   font-weight: 650;
-  background: #eef2f0;
+  background: #F3EFE8;
   color: #60736d;
   white-space: nowrap;
 }
@@ -742,7 +730,7 @@ tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #dae5df;
+  border: 1px solid #E4DFD3;
   border-radius: 8px;
   padding: 0 10px;
   background: #fff;
@@ -760,12 +748,12 @@ tbody tr:hover {
   min-width: 0;
 }
 .search:focus-within {
-  border-color: var(--green);
+  border-color: var(--brand-accent);
 }
 input,
 select,
 textarea {
-  border: 1px solid #dce5e0;
+  border: 1px solid #E4DFD3;
   background: #fff;
   border-radius: 8px;
   padding: 10px 11px;
@@ -783,7 +771,7 @@ select {
 input[type='file'] {
   padding: 12px;
   width: 100%;
-  background: #f8faf9;
+  background: #FCFAF7;
 }
 textarea {
   resize: vertical;
@@ -800,7 +788,7 @@ textarea {
 }
 .field > span {
   font-weight: 650;
-  color: #405750;
+  color: #524B40;
 }
 .field small {
   font-size: 11px;
@@ -1059,7 +1047,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid #dce6e0;
+  border: 1px solid #E4DFD3;
   border-radius: 10px;
   margin: 16px 18px 12px;
   padding: 0 12px;
@@ -1074,7 +1062,7 @@ textarea {
   padding: 12px 0;
 }
 .pos-search:focus-within {
-  border-color: var(--green);
+  border-color: var(--brand-accent);
 }
 .chips {
   display: flex;
@@ -1091,8 +1079,8 @@ textarea {
   color: #64796d;
 }
 .chip.selected {
-  background: #e5f4ec;
-  color: var(--green);
+  background: #F4EBDD;
+  color: var(--brand-accent);
   border-color: #c3e4d1;
   font-weight: 650;
 }
@@ -1157,12 +1145,12 @@ textarea {
   align-items: center;
 }
 .stepper button {
-  background: #f4f8f5;
+  background: #F8F3EA;
   border: 0;
   display: grid;
   place-items: center;
   padding: 7px;
-  color: var(--green);
+  color: var(--brand-accent);
 }
 .stepper input {
   width: 43px;
@@ -1211,11 +1199,11 @@ textarea {
 }
 .grand-total strong {
   font-size: 22px;
-  color: var(--green);
+  color: var(--brand-accent);
 }
 .due-line {
   padding: 10px 12px;
-  background: #f4f8f5;
+  background: #F8F3EA;
   border-radius: 8px;
   margin-bottom: 14px;
 }
@@ -1294,7 +1282,7 @@ textarea {
   background: #f2f8f5;
 }
 .checkout-product:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--brand-accent);
   outline-offset: -2px;
 }
 .checkout-product:disabled {
@@ -1332,7 +1320,7 @@ textarea {
   gap: 5px;
 }
 .purchase-workspace .checkout-quantity > span {
-  color: #405750;
+  color: #524B40;
   font-size: 11px;
   font-weight: 650;
 }
@@ -1399,8 +1387,8 @@ textarea {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #e9f3ee;
-  color: var(--green);
+  background: #F4EBDD;
+  color: var(--brand-accent);
 }
 .checkout-product:disabled .checkout-product-add {
   visibility: hidden;
@@ -1475,7 +1463,7 @@ textarea {
 }
 .checkout-party-results [role='option']:hover,
 .checkout-party-results [aria-selected='true'] {
-  background: var(--mint);
+  background: var(--brand-tint);
 }
 .checkout-party-results strong {
   color: var(--ink);
@@ -1491,7 +1479,7 @@ textarea {
 }
 .checkout-split input {
   margin: 0;
-  accent-color: var(--green);
+  accent-color: var(--brand-accent);
 }
 .checkout-note {
   margin: 2px 0 8px;
@@ -1499,7 +1487,7 @@ textarea {
 }
 .checkout-note summary {
   width: fit-content;
-  color: var(--green);
+  color: var(--brand-accent);
   cursor: pointer;
 }
 .checkout-note .field {
@@ -1647,7 +1635,7 @@ textarea {
   padding: 4px 0;
   border: 0;
   background: transparent;
-  color: var(--green);
+  color: var(--brand-accent);
   font-weight: 700;
   text-align: left;
 }
@@ -1736,7 +1724,7 @@ textarea {
 }
 .shift-wallet {
   padding: 11px;
-  background: #f8faf9;
+  background: #FCFAF7;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -1923,7 +1911,7 @@ textarea {
   padding: 5px 0;
   border: 0;
   background: transparent;
-  color: var(--green);
+  color: var(--brand-accent);
   font-weight: 650;
 }
 .inventory-filter-summary button:hover {
@@ -2302,8 +2290,8 @@ textarea {
 }
 .finance-views button:hover,
 .finance-views button[aria-pressed='true'] {
-  background: var(--mint);
-  color: var(--green);
+  background: var(--brand-tint);
+  color: var(--brand-accent);
 }
 .finance-workspace .finance-summary {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2442,7 +2430,7 @@ textarea {
 }
 .statement .statement-total {
   background: #f1faf4;
-  color: var(--green-dark);
+  color: var(--brand-dark);
   font-weight: 650;
   border-radius: 7px;
   padding: 12px;
@@ -2551,8 +2539,8 @@ textarea {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--mint);
-  color: var(--green);
+  background: var(--brand-tint);
+  color: var(--brand-accent);
 }
 .settings-meta {
   display: block;
@@ -2635,8 +2623,9 @@ textarea {
   background: white;
 }
 .login-side {
-  background: #133e35;
-  color: white;
+  background: #F4EEE3;
+  color: var(--ink);
+  border-right: 1px solid var(--line);
   padding: 42px 50px;
   display: flex;
   flex-direction: column;
@@ -2649,22 +2638,19 @@ textarea {
   width: 370px;
   height: 370px;
   border-radius: 50%;
-  border: 1px solid #b0dbbd21;
+  border: 1px solid #AF893438;
   bottom: -160px;
   right: -130px;
   box-shadow:
-    0 0 0 50px #c3e5c70b,
-    0 0 0 100px #c3e5c708;
+    0 0 0 50px #AF893414,
+    0 0 0 100px #AF89340C;
   pointer-events: none;
 }
 .login-side .brand {
   padding: 0;
 }
-.login-side .brand small {
-  color: #a9c7b9;
-}
-.login-side .brand-symbol {
-  background: #459b7c;
+.login-side .brand-logo {
+  width: clamp(150px, 17vw, 205px);
 }
 .login-copy {
   margin: auto 0;
@@ -2673,7 +2659,7 @@ textarea {
   z-index: 1;
 }
 .eyebrow {
-  color: #66bb98;
+  color: var(--brand-accent);
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 2px;
@@ -2682,14 +2668,20 @@ textarea {
   gap: 8px;
   margin-bottom: 15px;
 }
+.login-copy .online-dot {
+  background: var(--brand-gold);
+  box-shadow: 0 0 0 3px #AF893426;
+}
 .login-copy h1 {
   font-size: clamp(38px, 5vw, 70px);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
   line-height: 1.08;
-  letter-spacing: -2.8px;
+  letter-spacing: -1.5px;
   margin: 16px 0 20px;
 }
 .login-copy > p {
-  color: #b8d0c4;
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
   margin-bottom: 30px;
@@ -2700,24 +2692,24 @@ textarea {
   align-items: center;
   gap: 14px;
   margin-top: 22px;
-  color: #81c9a7;
+  color: var(--brand-accent);
 }
 .login-feature svg {
   width: 21px;
 }
 .login-feature b {
   display: block;
-  color: #fff;
+  color: var(--ink);
   font-size: 14px;
 }
 .login-feature span {
   display: block;
-  color: #a9cbbb;
+  color: var(--muted);
   font-size: 12px;
   margin-top: 3px;
 }
 .login-bottom {
-  color: #8ab2a1;
+  color: var(--muted);
   font-size: 11px;
   position: relative;
   z-index: 1;
@@ -2732,7 +2724,7 @@ textarea {
   max-width: 390px;
 }
 .login-form .eyebrow {
-  color: var(--green);
+  color: var(--brand-accent);
 }
 .login-form h2 {
   font-size: 31px;
@@ -2782,8 +2774,8 @@ textarea {
   cursor: pointer;
 }
 .login-demo-account:hover {
-  border-color: var(--green);
-  color: var(--green);
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
 }
 .login-demo-account span {
   margin-inline-start: auto;
@@ -2799,7 +2791,7 @@ textarea {
 }
 .login-form > small {
   font-size: 11px;
-  color: #8d9d95;
+  color: var(--muted);
 }
 .login-mobile {
   display: none;
@@ -2810,7 +2802,7 @@ textarea {
   place-content: center;
   justify-items: center;
   gap: 12px;
-  color: var(--green);
+  color: var(--brand-accent);
 }
 .boot .brand {
   margin: 0;
@@ -2855,7 +2847,7 @@ textarea {
     display: block;
     position: fixed;
     inset: 0;
-    background: #14352c55;
+    background: #28211655;
     z-index: 25;
   }
   .main {
