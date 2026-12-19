@@ -1,0 +1,22 @@
+[
+  {"sku":"EDP-OUD-50","name":"Amber Oud Eau de Parfum 50 mL","kind":"PCS","price":"2850.00","opening_stock":18,"opening_cost":"1380.50","low_stock":4},
+  {"sku":"EDP-ROSE-50","name":"Damask Rose Eau de Parfum 50 mL","kind":"PCS","price":"2350.00","opening_stock":15,"opening_cost":"1050.00","low_stock":4},
+  {"sku":"EDP-CITRUS-30","name":"Citrus Neroli Eau de Parfum 30 mL","kind":"PCS","price":"1475.50","opening_stock":22,"opening_cost":"640.25","low_stock":5},
+  {"sku":"EDP-MUSK-50","name":"Cotton Musk Eau de Parfum 50 mL","kind":"PCS","price":"1875.00","opening_stock":12,"opening_cost":"795.10","low_stock":3},
+  {"sku":"EDP-VANILLA-50","name":"Vanilla Saffron Eau de Parfum 50 mL","kind":"PCS","price":"2650.00","opening_stock":9,"opening_cost":"1280.00","low_stock":3},
+  {"sku":"EDP-LEATHER-100","name":"Suede Vetiver Eau de Parfum 100 mL","kind":"PCS","price":"4290.00","opening_stock":8,"opening_cost":"2190.75","low_stock":2},
+  {"sku":"EDT-RAIN-100","name":"Monsoon Woods Eau de Toilette 100 mL","kind":"PCS","price":"3190.00","opening_stock":14,"opening_cost":"1520.00","low_stock":3},
+  {"sku":"MIST-PEAR-100","name":"Pear Blossom Body Mist 100 mL","kind":"PCS","price":"790.00","opening_stock":24,"opening_cost":"325.50","low_stock":6},
+  {"sku":"MIST-TEA-100","name":"White Tea Body Mist 100 mL","kind":"PCS","price":"850.00","opening_stock":19,"opening_cost":"370.00","low_stock":5},
+  {"sku":"ATTAR-ROSE-6","name":"Rose Attar Roll-On 6 mL","kind":"PCS","price":"580.00","opening_stock":25,"opening_cost":"215.25","low_stock":5},
+  {"sku":"ATTAR-AMBER-6","name":"Amber Attar Roll-On 6 mL","kind":"PCS","price":"650.00","opening_stock":21,"opening_cost":"265.50","low_stock":5},
+  {"sku":"SET-DISC-05","name":"Discovery Set - Five 2 mL Sprays","kind":"PCS","price":"1090.00","opening_stock":11,"opening_cost":"485.00","low_stock":3},
+  {"sku":"BULK-AMBER","name":"Amber Oud Perfume Oil - per mL","kind":"ML","price":"85.00","opening_stock":450,"opening_cost":"41.50","low_stock":60},
+  {"sku":"BULK-JASMINE","name":"Night Jasmine Perfume Oil - per mL","kind":"ML","price":"57.75","opening_stock":375,"opening_cost":"25.50","low_stock":50},
+  {"sku":"BULK-SANDAL","name":"Mysore Sandalwood Oil - per mL","kind":"ML","price":"105.00","opening_stock":280,"opening_cost":"59.25","low_stock":40},
+  {"sku":"PACK-SPRAY-5","name":"Glass Travel Atomizer 5 mL","kind":"PACKAGING","price":"0","opening_stock":95,"opening_cost":"29.75","low_stock":15},
+  {"sku":"PACK-SPRAY-10","name":"Glass Travel Atomizer 10 mL","kind":"PACKAGING","price":"0","opening_stock":80,"opening_cost":"39.50","low_stock":15},
+  {"sku":"DEC-AMBER-5","name":"Amber Oud Travel Spray 5 mL","kind":"VARIANT","price":"525.00","source":"BULK-AMBER","packaging":"PACK-SPRAY-5","consume_ml":5,"size_ml":5,"low_stock":3},
+  {"sku":"DEC-JASMINE-10","name":"Night Jasmine Travel Spray 10 mL","kind":"VARIANT","price":"695.00","source":"BULK-JASMINE","packaging":"PACK-SPRAY-10","consume_ml":10,"size_ml":10,"low_stock":3},
+  {"sku":"DEC-SANDAL-10","name":"Sandalwood Travel Spray 10 mL","kind":"VARIANT","price":"1250.00","source":"BULK-SANDAL","packaging":"PACK-SPRAY-10","consume_ml":10,"size_ml":10,"low_stock":3}
+]
