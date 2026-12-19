@@ -901,6 +901,26 @@ export function Checkout({
                         {checkoutCurrency(quoteLines[index].total)}
                       </strong>
                     </div>
+                    {purchase && (
+                      <div className="form-grid purchase-batch">
+                        <Field label="Batch number (optional)">
+                          <Input
+                            aria-label={'Batch number · ' + l.name}
+                            value={l.batch_number ?? ''}
+                            onChange={(value) => update(l.id, 'batch_number', value)}
+                          />
+                        </Field>
+                        {l.batch_number && (
+                          <Field label="Expiry date">
+                            <Input
+                              type="date"
+                              value={l.expiry_date ?? ''}
+                              onChange={(value) => update(l.id, 'expiry_date', value)}
+                            />
+                          </Field>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))
               ) : (

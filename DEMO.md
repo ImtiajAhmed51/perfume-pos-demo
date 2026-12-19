@@ -10,4 +10,4 @@ Import the Git repository and select this demo branch. Set the Root Directory to
 
 Locally, run `npm ci` and `npm run build` at the repository root. Serve `web/out` with a static HTTP server to test the production output.
 
-The demo uses simulated role access and manually recorded payment methods. Production integrations, stock-lot management and administration workflows are outside this demo.
+The demo uses simulated role access and manually recorded payment methods. Administrative actions, stock batches, shift reconciliation and purchase orders are simulated within the same browser workspace. Use sample operator credentials only.

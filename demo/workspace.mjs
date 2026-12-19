@@ -2,9 +2,23 @@ import { checkoutPoisha, checkoutQuantity } from '../components/checkout-numbers
 
 export const accounts = [
   { id: 1, label: 'Admin', role: 'admin', email: 'demo-admin@example.test' },
-  { id: 2, label: 'Manager', role: 'manager', email: 'demo-manager@example.test' },
-  { id: 3, label: 'Cashier', role: 'cashier', email: 'demo-cashier@example.test' },
-].map((user) => ({ ...user, name: 'Demo ' + user.label, password: 'ScentDesk-Demo' }));
+  {
+    id: 2,
+    label: 'Manager',
+    role: 'manager',
+    email: 'demo-manager@example.test',
+  },
+  {
+    id: 3,
+    label: 'Cashier',
+    role: 'cashier',
+    email: 'demo-cashier@example.test',
+  },
+].map((user) => ({
+  ...user,
+  name: 'Demo ' + user.label,
+  password: 'ScentDesk-Demo',
+}));
 export const profile = {
   name: 'Walian Perfumes',
   address: 'Demo showroom, Dhaka',
@@ -14,39 +28,75 @@ export const profile = {
 };
 const locations = [
   { id: 1, name: 'Main', code: 'MAIN', kind: 'SHOP', cashier_discount_pct: 5 },
-  { id: 2, name: 'Dhanmondi', code: 'DHAN', kind: 'SHOP', cashier_discount_pct: 5 },
-  { id: 3, name: 'Tejgaon Warehouse', code: 'TEJ', kind: 'WAREHOUSE', cashier_discount_pct: 0 },
+  {
+    id: 2,
+    name: 'Dhanmondi',
+    code: 'DHAN',
+    kind: 'SHOP',
+    cashier_discount_pct: 5,
+  },
+  {
+    id: 3,
+    name: 'Tejgaon Warehouse',
+    code: 'TEJ',
+    kind: 'WAREHOUSE',
+    cashier_discount_pct: 0,
+  },
 ];
 const methods = new Set(['CASH', 'CARD', 'BKASH', 'BANK', 'MOBILE']);
-const now = () => new Date().toISOString();
-const day = (timestamp) =>
+export const now = () => new Date().toISOString();
+export const day = (timestamp) =>
   new Date(new Date(timestamp).getTime() + 21600000).toISOString().slice(0, 10);
-const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
-const next = (items) => (items.at(-1)?.id ?? 0) + 1;
+export const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
+export const next = (items) => (items.at(-1)?.id ?? 0) + 1;
 
 export function requireDemo(condition, message, status = 400) {
   if (!condition) throw Object.assign(new Error(message), { status });
 }
 
-function money(value) {
+export function money(value) {
   const amount = checkoutPoisha(value, { empty: null });
   requireDemo(amount !== null, 'Enter a valid amount with up to two decimal places.');
   return amount;
 }
 
-function quantity(value) {
+export function quantity(value) {
   const count = checkoutQuantity(value);
   requireDemo(count !== null, 'Enter a positive whole quantity.');
   return count;
 }
 
-export function publicUser({ id, name, email, role }) {
-  return { id, name, email, role };
+export function publicUser({ id, name, email, role, active, created_at }) {
+  return { id, name, email, role, active, created_at };
 }
 
-export function allowedBranches(role) {
-  return locations.filter(
-    ({ id }) => role === 'admin' || id === 2 || (role === 'manager' && id === 1),
+export function staffDefaults() {
+  return {
+    locations: structuredClone(locations),
+    users: accounts.map((user) => ({
+      ...user,
+      active: true,
+      created_at: now(),
+    })),
+    assignments: { 2: [1, 2], 3: [2] },
+    profile: { ...profile },
+    audit: [],
+    expenses: [],
+    shifts: [],
+    closings: [],
+    orders: [],
+    batches: [],
+  };
+}
+
+export function upgradeWorkspace(state) {
+  if (!state.locations) Object.assign(state, staffDefaults());
+  return state;
+}
+
+export function allowedBranches(state, user) {
+  return state.locations.filter(
+    ({ id }) => user.role === 'admin' || (state.assignments[user.id] ?? [1]).includes(id),
   );
 }
 
@@ -82,6 +132,7 @@ export function seedWorkspace(catalog) {
     }
   }
   return {
+    ...staffDefaults(),
     products,
     inventory,
     documents: [],
@@ -94,8 +145,20 @@ export function seedWorkspace(catalog) {
       { id: 2, name: 'Perfume oils' },
     ],
     parties: [
-      { id: 1, type: 'customer', name: 'Amina Rahman', phone: '01700000201', active: true },
-      { id: 2, type: 'customer', name: 'Rafi Hasan', phone: '01800000203', active: true },
+      {
+        id: 1,
+        type: 'customer',
+        name: 'Amina Rahman',
+        phone: '01700000201',
+        active: true,
+      },
+      {
+        id: 2,
+        type: 'customer',
+        name: 'Rafi Hasan',
+        phone: '01800000203',
+        active: true,
+      },
       {
         id: 3,
         type: 'supplier',
@@ -136,13 +199,24 @@ export function productView(state, branch, product) {
   };
 }
 
-function findProduct(state, id) {
+export function findProduct(state, id) {
   const product = state.products.find((item) => item.id === Number(id));
   requireDemo(product, 'Product not found.', 404);
   return product;
 }
 
-function stockChange(state, branch, product, delta, value, reason, user, note = '') {
+export function stockChange(
+  state,
+  branch,
+  product,
+  delta,
+  value,
+  reason,
+  user,
+  note = '',
+  batchId,
+  carried = [],
+) {
   const balance = getBalance(state, branch, product.id);
   requireDemo(product.kind !== 'VARIANT', 'Select a physical stock item.');
   const stock = balance.stock + delta;
@@ -159,6 +233,25 @@ function stockChange(state, branch, product, delta, value, reason, user, note = 
     Number.isSafeInteger(stock) && Number.isSafeInteger(updatedValue),
     'Stock exceeds the supported range.',
   );
+  if (delta < 0) {
+    const batches = state.batches.filter(
+      (lot) => lot.branch_id === branch && lot.product_id === product.id && lot.qty > 0,
+    );
+    const selected = batchId ? batches.filter(({ id }) => id === Number(batchId)) : batches;
+    requireDemo(
+      !batchId || selected[0]?.qty >= -delta,
+      'Insufficient quantity in the selected batch.',
+      409,
+    );
+    let remaining = -delta;
+    for (const lot of selected) {
+      const qty = Math.min(lot.qty, remaining);
+      if (!qty) break;
+      lot.qty -= qty;
+      remaining -= qty;
+      carried.push({ qty, number: lot.batch_no, expiry: lot.expiry_date });
+    }
+  }
   state.inventory[branch][product.id] = { stock, value: updatedValue };
   state.movements.push({
     id: next(state.movements),
@@ -176,6 +269,44 @@ function stockChange(state, branch, product, delta, value, reason, user, note = 
     note,
   });
   return -change;
+}
+
+export function addBatch(state, branch, product, qty, batch) {
+  const batch_no = String(batch.number ?? '').trim();
+  const expiry_date = batch.expiry || null;
+  requireDemo(batch_no, 'Enter a batch number.');
+  const existing = state.batches.find(
+    (lot) =>
+      lot.branch_id === branch &&
+      lot.product_id === product.id &&
+      lot.batch_no === batch_no &&
+      lot.expiry_date === expiry_date,
+  );
+  if (existing) existing.qty += qty;
+  else
+    state.batches.push({
+      id: next(state.batches),
+      branch_id: branch,
+      product_id: product.id,
+      name: product.name,
+      sku: product.sku,
+      kind: product.kind,
+      qty,
+      batch_no,
+      expiry_date,
+      received_at: now(),
+    });
+}
+
+export function branchBatches(state, branch) {
+  const today = Date.parse(day(now()));
+  return state.batches
+    .filter((lot) => lot.branch_id === branch && lot.qty > 0)
+    .map((lot) => ({
+      ...lot,
+      age: Math.max(0, (today - Date.parse(day(lot.received_at))) / 86400000),
+      days_left: lot.expiry_date ? (Date.parse(lot.expiry_date) - today) / 86400000 : null,
+    }));
 }
 
 export function saveProduct(state, branch, id, input, user) {
@@ -317,11 +448,13 @@ export function postInvoice(state, branch, user, type, body) {
   if (
     user.role === 'cashier' &&
     BigInt(discount) * 100n >
-      BigInt(subtotal) * BigInt(locations.find(({ id }) => id === branch).cashier_discount_pct)
+      BigInt(subtotal) *
+        BigInt(state.locations.find(({ id }) => id === branch).cashier_discount_pct)
   ) {
     requireDemo(
-      accounts.some(
+      state.users.some(
         (account) =>
+          account.active &&
           account.role !== 'cashier' &&
           account.email === body.approval?.email &&
           account.password === body.approval?.password,
@@ -343,7 +476,7 @@ export function postInvoice(state, branch, user, type, body) {
   );
   requireDemo(paid === total || party, 'Select a customer or supplier for an outstanding balance.');
   let cost = 0;
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     const product = findProduct(state, line.product_id);
     if (purchase) {
       stockChange(
@@ -356,6 +489,14 @@ export function postInvoice(state, branch, user, type, body) {
         user,
         body.note,
       );
+      if (body.lines[index].batch)
+        addBatch(
+          state,
+          branch,
+          product,
+          line.qty * (line.unit === 'L' ? 1000 : 1),
+          body.lines[index].batch,
+        );
     } else if (product.kind === 'VARIANT') {
       cost += stockChange(
         state,
@@ -397,7 +538,7 @@ export function postInvoice(state, branch, user, type, body) {
     payments,
     status: 'POSTED',
     created_at: now(),
-    store: profile,
+    store: { ...state.profile },
     party_id: party?.id,
     party_name: party?.name,
     party_phone: party?.phone,
@@ -408,7 +549,7 @@ export function postInvoice(state, branch, user, type, body) {
   return { id };
 }
 
-export function addPayment(invoice, body) {
+export function addPayment(invoice, body, user) {
   const amount = money(body.amount);
   const prior = invoice.payments.find(
     ({ request_id }) => request_id && request_id === body.request_id,
@@ -425,16 +566,17 @@ export function addPayment(invoice, body) {
     amount > 0 && amount <= invoice.total - invoice.paid,
     'Enter a payment within the outstanding balance.',
   );
-  invoice.payments.push(
-    payment(body.method, amount, next(invoice.payments), invoice.id, body.request_id),
-  );
+  invoice.payments.push({
+    ...payment(body.method, amount, next(invoice.payments), invoice.id, body.request_id),
+    created_by: user?.id,
+  });
   invoice.paid += amount;
   return { id: invoice.id };
 }
 
-function transferRoute(source, destination) {
-  const from = locations.find(({ id }) => id === source);
-  const to = locations.find(({ id }) => id === destination);
+function transferRoute(state, source, destination) {
+  const from = state.locations.find(({ id }) => id === source);
+  const to = state.locations.find(({ id }) => id === destination);
   requireDemo(from && to && source !== destination, 'Choose two different branches.');
   return {
     source_id: source,
@@ -464,7 +606,7 @@ function transferItems(state, lines) {
 export function createTransfer(state, branch, user, body, requestOnly, linked) {
   const source = requestOnly ? Number(body.source_id) : branch;
   const destination = requestOnly ? branch : Number(body.destination_id);
-  const route = transferRoute(source, destination);
+  const route = transferRoute(state, source, destination);
   const records = requestOnly ? state.requests : state.transfers;
   const items = transferItems(state, body.lines);
   const prior = records.find(({ request_id }) => request_id === body.request_id);
@@ -474,7 +616,7 @@ export function createTransfer(state, branch, user, body, requestOnly, linked) {
       prior.source_id === source &&
         prior.destination_id === destination &&
         JSON.stringify(
-          requestOnly ? prior.items : prior.lines.map(({ value, ...line }) => line),
+          requestOnly ? prior.items : prior.lines.map(({ value, lots, ...line }) => line),
         ) === JSON.stringify(items),
       'This stock transfer request ID has already been used.',
       409,
@@ -486,9 +628,9 @@ export function createTransfer(state, branch, user, body, requestOnly, linked) {
   if (requestOnly) {
     records.push({ ...record, items, transfer_id: null });
   } else {
-    const lines = items.map((line) => ({
-      ...line,
-      value: stockChange(
+    const lines = items.map((line) => {
+      const lots = [];
+      const value = stockChange(
         state,
         source,
         findProduct(state, line.product_id),
@@ -497,9 +639,17 @@ export function createTransfer(state, branch, user, body, requestOnly, linked) {
         'TRANSFER_OUT',
         user,
         body.note,
-      ),
-    }));
-    records.push({ ...record, lines, status: 'IN_TRANSIT', dispatched_at: now() });
+        undefined,
+        lots,
+      );
+      return { ...line, value, lots };
+    });
+    records.push({
+      ...record,
+      lines,
+      status: 'IN_TRANSIT',
+      dispatched_at: now(),
+    });
     if (linked) linked.transfer_id = id;
   }
   return { id };
@@ -523,6 +673,8 @@ export function receiveTransfer(state, branch, user, item) {
       user,
       item.note,
     );
+    for (const lot of line.lots ?? [])
+      addBatch(state, branch, findProduct(state, line.product_id), lot.qty, lot);
   }
   item.status = 'RECEIVED';
   item.received_at = now();
@@ -548,7 +700,14 @@ export function branchFigures(state, branch, query) {
     id: branch.id,
     name: branch.name,
     sales: sum(sales, ({ total }) => total),
-    profit: sum(sales, ({ total, cost }) => total - cost),
+    profit:
+      sum(sales, ({ total, cost }) => total - cost) -
+      sum(
+        state.expenses.filter(
+          (expense) => expense.branch_id === branch.id && inDates(expense, query),
+        ),
+        ({ amount }) => amount,
+      ),
     stock_value: sum(products, ({ stock_value }) => stock_value),
     pcs: sum(products, ({ kind, stock }) => (kind !== 'ML' ? stock : 0)),
     ml: sum(products, ({ kind, stock }) => (kind === 'ML' ? stock : 0)),
@@ -558,7 +717,7 @@ export function branchFigures(state, branch, query) {
 }
 
 export function report(state, branch, user, query) {
-  const items = locations
+  const items = state.locations
     .filter(({ id }) => user.role === 'admin' || id === branch)
     .map((location) => branchFigures(state, location, query));
   const fields = ['sales', 'profit', 'stock_value', 'pcs', 'ml', 'low_stock'];
@@ -572,7 +731,7 @@ export function dashboard(state, branch, user) {
   const date = day(now());
   const figures = branchFigures(
     state,
-    locations.find(({ id }) => id === branch),
+    state.locations.find(({ id }) => id === branch),
     new URLSearchParams({ from: date, to: date }),
   );
   const documents = state.documents.filter((item) => canViewInvoice(item, branch, user));
@@ -588,6 +747,9 @@ export function dashboard(state, branch, user) {
     pcs: figures.pcs,
     ml: figures.ml,
     products: products.length,
+    expiring: branchBatches(state, branch).filter(
+      ({ days_left }) => days_left !== null && days_left <= 30,
+    ),
     lowItems: lowItems.slice(0, 8),
     low: lowItems.length,
     out: products.filter(({ available }) => available === 0).length,
@@ -614,7 +776,7 @@ export function branchStock(state, productId, branch, user, input) {
     product.thresholds = { ...product.thresholds, [branch]: input.low_stock };
     return { id: product.id };
   }
-  return locations.map((location) => ({
+  return state.locations.map((location) => ({
     branch_id: location.id,
     name: location.name,
     available: productView(state, location.id, product).available,

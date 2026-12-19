@@ -1,5 +1,16 @@
 import catalog from './catalog.json';
 import { withWorkspace } from './database.mjs';
+import { administration } from './administration.mjs';
+import {
+  adjustments,
+  branchBatches,
+  dayClosing,
+  expenses,
+  findRecord,
+  purchaseOrders,
+  reorder,
+  shifts,
+} from './operations.mjs';
 import {
   accounts,
   addPayment,
@@ -11,7 +22,6 @@ import {
   inDates,
   postInvoice,
   productView,
-  profile,
   publicUser,
   receiveTransfer,
   report,
@@ -19,6 +29,7 @@ import {
   saveParty,
   saveProduct,
   seedWorkspace,
+  upgradeWorkspace,
 } from './workspace.mjs';
 
 const sessionKey = 'scentdesk:demo-role';
@@ -27,7 +38,10 @@ const seed = () => seedWorkspace(catalog);
 function paginate(records, query) {
   const size = 30;
   const offset = (Math.max(1, Number(query.get('page')) || 1) - 1) * size;
-  return { items: records.slice(offset, offset + size), has_more: records.length > offset + size };
+  return {
+    items: records.slice(offset, offset + size),
+    has_more: records.length > offset + size,
+  };
 }
 
 function matches(query, ...fields) {
@@ -40,12 +54,6 @@ function matches(query, ...fields) {
         .includes(term),
     )
   );
-}
-
-function findRecord(records, id) {
-  const record = records.find((item) => item.id === Number(id));
-  requireDemo(record, 'Record not found.', 404);
-  return record;
 }
 
 function invoiceView(invoice) {
@@ -67,39 +75,62 @@ export async function demoApi(path, options, activeBranch) {
   const [resource, id, action] = pathname.slice(1).split('/');
   const { method = 'GET', body, signal } = options;
   signal?.throwIfAborted();
-  if (resource === 'demo-accounts') return accounts;
   if (resource === 'logout') {
     sessionStorage.removeItem(sessionKey);
     return {};
   }
-  if (resource === 'login') {
-    const user = accounts.find(
-      ({ email, password }) =>
-        email === body.email.trim().toLowerCase() && password === body.password,
-    );
-    requireDemo(user, 'Invalid demo email or password.', 401);
-    sessionStorage.setItem(sessionKey, user.role);
-    return publicUser(user);
-  }
-  const user = accounts.find(({ role }) => role === sessionStorage.getItem(sessionKey));
-  requireDemo(user, 'Please sign in to the demo.', 401);
-  if (resource === 'me') return publicUser(user);
-  if (resource === 'store') return profile;
-  const branches = allowedBranches(user.role);
-  if (resource === 'branches') return branches;
-  const branch = Number(activeBranch ?? branches[0].id);
-  requireDemo(
-    branches.some(({ id }) => id === branch),
-    'This role does not have access to that branch.',
-    403,
-  );
-  const admin = user.role === 'admin';
-  const supervisor = user.role !== 'cashier';
   const read = method === 'GET';
-
   return withWorkspace(
     seed,
-    (state) => {
+    (saved) => {
+      const state = upgradeWorkspace(saved);
+      if (resource === 'demo-accounts') {
+        return accounts.flatMap(({ id, label }) => {
+          const user = state.users.find((item) => item.id === id && item.active);
+          return user ? [{ ...publicUser(user), label, password: user.password }] : [];
+        });
+      }
+      if (resource === 'login') {
+        const user = state.users.find(
+          (item) =>
+            item.active &&
+            item.email === body.email.trim().toLowerCase() &&
+            item.password === body.password,
+        );
+        requireDemo(user, 'Invalid demo email or password.', 401);
+        sessionStorage.setItem(sessionKey, String(user.id));
+        return publicUser(user);
+      }
+      const session = sessionStorage.getItem(sessionKey);
+      const user =
+        state.users.find((item) => item.active && String(item.id) === session) ??
+        state.users.find(
+          (item) => item.active && item.id === accounts.find(({ role }) => role === session)?.id,
+        );
+      requireDemo(user, 'Please sign in to the demo.', 401);
+      if (resource === 'me') return publicUser(user);
+      const branches = allowedBranches(state, user);
+      if (resource === 'branches' && read) return branches;
+      const branch = Number(activeBranch ?? branches[0]?.id);
+      const admin = user.role === 'admin';
+      const supervisor = user.role !== 'cashier';
+      const context = { resource, action, id, read, body, user, branch, query };
+      if (
+        ['store', 'password', 'users', 'branches', 'branch-assignments', 'audit-log'].includes(
+          resource,
+        )
+      )
+        return administration(state, context);
+      requireDemo(
+        branches.some(({ id }) => id === branch),
+        'This role does not have access to that branch.',
+        403,
+      );
+      if (resource === 'shift' || resource === 'shifts') return shifts(state, context);
+      if (resource === 'purchase-orders' || resource === 'reorder') {
+        requireDemo(admin, 'Administrator access required.', 403);
+        return resource === 'reorder' ? reorder(state, branch) : purchaseOrders(state, context);
+      }
       if (resource === 'demo-reset' && method === 'POST' && admin) {
         Object.assign(state, seed());
         return {};
@@ -155,7 +186,7 @@ export async function demoApi(path, options, activeBranch) {
           'Payment collection requires manager access.',
           403,
         );
-        return addPayment(invoice, body);
+        return addPayment(invoice, body, user);
       }
       if (resource === 'parties') {
         if (!read) return saveParty(state, user, id, body);
@@ -182,7 +213,12 @@ export async function demoApi(path, options, activeBranch) {
           }));
       }
       requireDemo(supervisor, 'Manager access required.', 403);
-      if (resource === 'transfer-destinations') return allowedBranches('admin');
+      if (resource === 'day-closing') return dayClosing(state, context);
+      if (resource === 'branch-cashiers') return shifts(state, context);
+      if (resource === 'expenses') return expenses(state, context, paginate);
+      if (resource === 'stock-batches') return branchBatches(state, branch);
+      if (resource === 'adjustments') return adjustments(state, context);
+      if (resource === 'transfer-destinations') return state.locations;
       if (resource === 'transfers' || resource === 'transfer-requests') {
         const requestOnly = resource === 'transfer-requests';
         const records = (requestOnly ? state.requests : state.transfers).filter(

@@ -176,10 +176,15 @@ function RoleForm({ user, close, saved }) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          action.run(() => api('/users/' + user.id + '/role', { method: 'PUT', body: { role } }));
+          action.run(() =>
+            api('/users/' + user.id + '/role', {
+              method: 'PUT',
+              body: { role },
+            }),
+          );
         }}
       >
-        <Field label="Role" hint="The operator will need to sign in again.">
+        <Field label="Role" hint="Updated permissions apply when the demo workspace is reopened.">
           <Select
             aria-label="Role"
             options={roles.filter(({ value }) => value !== 'admin')}
@@ -199,7 +204,12 @@ function RoleForm({ user, close, saved }) {
   );
 }
 function UserForm({ close, done }) {
-  const [f, setF] = useState({ name: '', email: '', password: '', role: 'cashier' }),
+  const [f, setF] = useState({
+      name: '',
+      email: '',
+      password: '',
+      role: 'cashier',
+    }),
     set = (k, v) => setF((o) => ({ ...o, [k]: v })),
     a = useAction(done);
   return (
@@ -217,7 +227,7 @@ function UserForm({ close, done }) {
         <Field label="Email">
           <Input type="email" value={f.email} onChange={(v) => set('email', v)} required />
         </Field>
-        <Field label="Password" hint="Minimum 12 characters">
+        <Field label="Password" hint="Use a demo password of at least 12 characters">
           <Input
             type="password"
             autoComplete="new-password"
@@ -254,7 +264,7 @@ function PasswordForm({ close }) {
           e.preventDefault();
           a.run(
             () => api('/password', { method: 'POST', body: { current, next } }),
-            'Password changed. Other sessions signed out.',
+            'Demo password updated on this browser.',
           );
         }}
       >

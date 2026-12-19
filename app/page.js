@@ -12,6 +12,7 @@ import {
   Users,
   Wallet,
   ChartNoAxesCombined,
+  Settings as SettingsIcon,
   LogOut,
   Menu,
   ChevronLeft,
@@ -29,6 +30,13 @@ import Parties from '../components/parties';
 import { Collections } from '../components/collections';
 import BranchPerformance from '../components/branch-performance';
 import Transfers from '../components/transfers';
+import { Settings } from '../components/settings';
+import Shifts from '../components/shifts';
+import Expenses from '../components/expenses';
+import Procurement, { StockBatches } from '../components/procurement';
+import DayClosing from '../components/day-closing';
+import AuditLog from '../components/audit-log';
+import Branches from '../components/branches';
 import {
   api,
   setApiBranch,
@@ -47,6 +55,8 @@ const groups = [
       ['dashboard', 'Overview', LayoutDashboard, true],
       ['pos', 'Point of sale', ShoppingBag, false],
       ['sales', 'Sales history', ReceiptText, false],
+      ['shifts', 'Cashier shifts', Wallet, false],
+      ['day-closing', 'Day closing', Wallet, true],
     ],
   },
   {
@@ -54,10 +64,11 @@ const groups = [
     items: [
       ['products', 'Products & stock', Package, true],
       ['stock', 'Stock movements', Boxes, true],
-
+      ['batches', 'Stock batches', Boxes, true],
       ['transfers', 'Stock transfers', Truck, true],
       ['purchase', 'New purchase', ShoppingCart, 'admin'],
       ['purchases', 'Purchase history', Truck, 'admin'],
+      ['orders', 'Purchase orders', Truck, 'admin'],
     ],
   },
   {
@@ -67,6 +78,15 @@ const groups = [
       ['suppliers', 'Suppliers', Truck, 'admin'],
       ['collections', 'Outstanding balances', Wallet, true],
       ['branch-performance', 'Branch performance', ChartNoAxesCombined, true],
+      ['expenses', 'Branch expenses', Wallet, true],
+    ],
+  },
+  {
+    label: 'SYSTEM',
+    items: [
+      ['settings', 'Settings', SettingsIcon, false],
+      ['branches', 'Branches', Store, 'admin'],
+      ['audit-log', 'Audit log', ReceiptText, 'admin'],
     ],
   },
 ];
@@ -195,17 +215,22 @@ export default function Home() {
   const screens = {
     dashboard: <Dashboard navigate={navigate} user={user} />,
     sales: <History key="sales" user={user} navigate={navigate} />,
-
+    shifts: <Shifts canSupervise={user.role !== 'cashier'} />,
+    'day-closing': <DayClosing />,
     'branch-performance': <BranchPerformance isAdmin={user.role === 'admin'} />,
-
+    expenses: <Expenses />,
     collections: <Collections isAdmin={user.role === 'admin'} />,
     products: <Products canEdit={user.role === 'admin'} />,
     stock: <Stock />,
-
+    batches: <StockBatches navigate={navigate} />,
+    orders: <Procurement />,
     transfers: <Transfers branch={branch} />,
     purchases: <History key="purchases" purchase user={user} navigate={navigate} />,
     customers: <Parties key="customer" type="customer" user={user} />,
     suppliers: <Parties key="supplier" type="supplier" user={user} />,
+    'audit-log': <AuditLog />,
+    branches: <Branches onChange={() => loadBranches(user)} />,
+    settings: <Settings user={user} onStoreNameChange={setStoreName} />,
   };
   const signout = async () => {
     try {
@@ -254,7 +279,10 @@ export default function Home() {
             aria-label="Active branch"
             value={branch?.id}
             onChange={changeBranch}
-            options={branches.map((item) => ({ value: item.id, label: item.name }))}
+            options={branches.map((item) => ({
+              value: item.id,
+              label: item.name,
+            }))}
           />
         ) : branch && branch.id !== 1 ? (
           <div className="branch-caption">{branch.name}</div>
